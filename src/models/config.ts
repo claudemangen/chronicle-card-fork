@@ -184,6 +184,13 @@ export interface ChronicleCardConfig {
   language?: string;
   /** Fork: write tap/dialog traces to the browser console and HA's system log. */
   debug?: boolean;
+  /**
+   * Fork: seconds. When an event's own clip can't be loaded (e.g. a camera
+   * recording was still running, so none was saved), play the clip of an
+   * earlier event from the same folder that started at most this long before,
+   * seeked to this event's moment. 0 turns it off. Default 25.
+   */
+  clip_fallback_window?: number;
   show_header?: boolean;
   /** Show a date picker in the header to view events from a specific day. */
   show_date_picker?: boolean;

@@ -156,13 +156,12 @@ const dialogStyles = css`
   .close-btn {
     position: absolute;
     top: 12px; right: 12px;
-    width: 32px; height: 32px;
+    width: 40px; height: 40px;
     border-radius: 50%;
     border: none;
-    background: rgba(127,127,127,0.12);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    color: var(--primary-text-color, #333);
+    background: rgba(0,0,0,0.72);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    color: #fff;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -170,8 +169,8 @@ const dialogStyles = css`
     z-index: 2;
     transition: background 0.15s ease;
   }
-  .close-btn:hover { background: rgba(127,127,127,0.22); }
-  .close-btn ha-icon { --mdc-icon-size: 18px; }
+  .close-btn:hover { background: rgba(0,0,0,0.88); }
+  .close-btn ha-icon { --mdc-icon-size: 24px; color: #fff; }
   .close-btn:focus-visible, .more-info-btn:focus-visible, .clip-link:focus-visible {
     outline: 2px solid var(--primary-color, #03a9f4);
     outline-offset: 2px;
@@ -293,7 +292,7 @@ export class DetailDialog extends LitElement {
     return nothing;
   }
 
-  show(event: ChronicleEvent, hass?: HomeAssistant): void {
+  show(event: ChronicleEvent, hass?: HomeAssistant, fallbackClips: string[] = []): void {
     clearTimeout(this._closeTimer);
     trace(`dialog show "${event.title}" clip=${(event.metadata?.clip_url as string) || '-'}`);
     if (isDebug() && !this._docTrace) {
@@ -308,6 +307,7 @@ export class DetailDialog extends LitElement {
     this._event = event;
     this._hass = hass;
     this._clipCandidates = clipCandidates((event.metadata?.clip_url as string | undefined) || '');
+    if (this._clipCandidates.length) this._clipCandidates.push(...fallbackClips);
     this._clipIndex = 0;
     this._clipSrc = '';
     this._clipLink = '';

@@ -1,6 +1,6 @@
 {
   "name": "chronicle-card",
-  "version": "1.15.6",
+  "version": "1.15.8",
   "description": "A universal, extensible timeline card for Home Assistant",
   "main": "dist/chronicle-card.js",
   "scripts": {

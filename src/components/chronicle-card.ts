@@ -651,7 +651,33 @@ export class ChronicleCard extends LitElement {
 
   private _onShowDetail(e: CustomEvent) {
     trace(`show-detail received, dialog element ${this._dialog ? (this._dialog.isConnected ? 'connected' : 'NOT connected') : 'MISSING'}`);
-    this._dialog?.show(e.detail.event as ChronicleEvent, this._hass);
+    const event = e.detail.event as ChronicleEvent;
+    this._dialog?.show(event, this._hass, this._fallbackClips(event));
+  }
+
+  /**
+   * Clips of earlier events that may also show this one: same folder (same
+   * camera), started at most clip_fallback_window seconds before. Each is
+   * seeked to this event's moment with a media fragment. Nearest first.
+   */
+  private _fallbackClips(event: ChronicleEvent): string[] {
+    const own = (event.metadata?.clip_url as string | undefined) || '';
+    const win = this._config?.clip_fallback_window ?? 25;
+    if (!own || !(win > 0)) return [];
+    const dir = own.slice(0, own.lastIndexOf('/') + 1);
+    const t = Date.parse(event.start);
+    if (!dir || isNaN(t)) return [];
+    const out: { url: string; d: number }[] = [];
+    const seen = new Set<string>([own]);
+    for (const o of this._store.events) {
+      const url = (o.metadata?.clip_url as string | undefined) || '';
+      if (!url || seen.has(url) || url.slice(0, url.lastIndexOf('/') + 1) !== dir) continue;
+      const d = (t - Date.parse(o.start)) / 1000;
+      if (!(d > 0 && d <= win)) continue;
+      seen.add(url);
+      out.push({ url, d });
+    }
+    return out.sort((a, b) => a.d - b.d).map((c) => `${c.url}#t=${Math.max(0, Math.floor(c.d))}`);
   }
 
   private _onToggleGroup(e: CustomEvent) {
